@@ -1,5 +1,14 @@
 # Registro de cambios
 
+## [0.2.0] — 03/12/2026 — Fase 2, bloque 1
+### Añadido
+- Exportaciones XLSX y CSV de urgentes, horas-hombre, reportes diarios y actividades (`/api/exportar/…`), respetando filtros y permisos (RLS); cada exportación queda en auditoría.
+- Kanban de actividades por proyecto (arrastrar o «Mover a»), con reglas en la base de datos (`set_task_status`).
+- Restricciones de producción (`/restricciones`): Pareto de causas por eventos u horas bloqueadas, restricciones abiertas, horas de espera aprobadas y urgentes por categoría con cumplimiento de 1.ª respuesta.
+- Migración `20261203000008_kanban_exports.sql` (aditiva).
+### Pruebas
+- 53 unitarias, 48 verificaciones SQL, 21 de humo E2E.
+
 ## [0.1.1] — 03/12/2026
 ### Añadido
 - Logotipo oficial de AMERICORP en el login y el menú lateral; iconos de la PWA generados a partir del logo.

@@ -13,6 +13,7 @@ PostgreSQL 15+ (Supabase). Migraciones en `supabase/migrations/`, en orden. Toda
 | `…05_reference_data.sql` | Roles, permisos, 28 etapas, 20 categorías, SLA P1–P4, tipos de tablero, calendario 08:30–18:00, parámetros; publicación Realtime |
 | `…06_storage.sql` | Bucket privado `evidence` (25 MB, tipos permitidos) y políticas |
 | `…07_task_notifications.sql` | Notificación de actividad asignada y de cambios de estado de reportes |
+| `…08_kanban_exports.sql` | RPC `set_task_status` (Kanban: «en progreso» solo desde Mi jornada, bloqueo con causa → `work_constraints`, bloqueos por urgente solo se liberan al solucionarlo) y `log_export` (auditoría de exportaciones) |
 
 ## Reglas implementadas en la base de datos
 
@@ -29,7 +30,7 @@ PostgreSQL 15+ (Supabase). Migraciones en `supabase/migrations/`, en orden. Toda
 
 ## Funciones RPC expuestas a la app
 
-`start_task`, `pause_current_task`, `report_progress`, `finish_task`, `add_manual_time_entry`, `submit_daily_report`, `review_daily_report`, `decide_daily_report`, `decide_daily_reports`, `create_urgent_request`, `update_urgent_request`, `add_urgent_comment`.
+`start_task`, `pause_current_task`, `report_progress`, `finish_task`, `add_manual_time_entry`, `submit_daily_report`, `review_daily_report`, `decide_daily_report`, `decide_daily_reports`, `create_urgent_request`, `update_urgent_request`, `add_urgent_comment`, `set_task_status`, `log_export`.
 
 Solo administración (SQL Editor, revocadas para `authenticated`): `bootstrap_first_admin`, `escalate_overdue_urgents`, `notify_user`, `log_action`, `ensure_daily_report`.
 

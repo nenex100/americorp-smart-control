@@ -14,3 +14,6 @@
 | K-10 | La URL firmada de una foto expira a los 10 min; recargue la página para renovarla. | Menor | — |
 | K-11 | Notificaciones solo internas (sin push ni correo). | El técnico debe tener la app abierta para recibir alertas | Fase 2 |
 | K-12 | Tras revocar un acceso, la sesión sigue abierta, pero RLS ya no devuelve datos ni permite cambios. En un dispositivo sin conexión no aplica (no hay datos locales en la Fase 1). | Menor | Fase 5: borrar datos locales al revocar |
+| K-13 | Exportaciones limitadas a 20 000 filas por archivo; la exportación PDF aún no existe. | Periodos muy largos deben dividirse | Fase 2 (PDF con el reporte semanal) |
+| K-14 | Un Jefe/Supervisor aún puede cambiar `tasks.status` con un UPDATE directo (la política RLS lo permite); la app usa siempre `set_task_status`. | Bajo: solo roles de gestión | Restringir columnas de `tasks` en una migración posterior |
+| K-15 | Kanban y Pareto verificados con datos de prueba en una página temporal y en SQL, pero no contra un Supabase real. | — | Validar en el flujo de aceptación |

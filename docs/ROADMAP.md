@@ -26,6 +26,8 @@ Documento [FASE0_DISENO.md](FASE0_DISENO.md).
 | F1-16 | Verificación del flujo de aceptación en Supabase real (escritorio + celular) | M | **Pendiente** |
 
 ## Fase 2 — Planificación y productividad
+Hecho (bloque 1, 03/12/2026): Kanban, restricciones con Pareto y horas de espera, exportaciones XLSX/CSV. Falta del bloque M: Gantt, líneas base, Curva S, asistencia, horas extra, push, correo, reporte semanal, PDF.
+
 M: Gantt, Kanban, líneas base y reprogramaciones justificadas, Curva S, restricciones con horas perdidas y Pareto, asistencia, horas extra (solicitud/aprobación), indicadores de productividad (sección 24), notificaciones push (VAPID + SW), correos con Resend, reporte semanal automático (sábado 18:00 Lima), exportaciones XLSX/PDF/CSV, SLA por horario de atención, tipos generados de Supabase.
 S: simulador de capacidad, detección de sobreasignación, plantillas de proyecto, subactividades y dependencias en UI, consolidación de urgentes duplicados, foto de perfil.
 C: calendario, ruta crítica.

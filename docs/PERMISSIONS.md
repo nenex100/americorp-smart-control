@@ -12,6 +12,10 @@ Leyenda: ✅ permitido · 🔸 limitado (ver nota) · ❌ no permitido · F*n* =
 |---|---|---|---|---|---|
 | Aprobar usuarios, asignar rol, suspender o revocar | ✅ | ❌ | ❌ | ❌ | trigger `protect_profile_privileges` + RLS `profiles` |
 | Editar sus datos personales | ✅ | ✅ | ✅ | ✅ | RLS (rol/estado/correo protegidos) |
+| Cambiar estado de actividades en el Kanban | ✅ | ✅ (sus proyectos) | ❌ | ❌ | RPC `set_task_status` (`can_manage_project`) |
+| Ver restricciones de producción y Pareto | ✅ | ✅ (sus proyectos) | ❌ | ❌ | `requireProfile` + RLS `work_constraints` |
+| Exportar urgentes y horas (XLSX/CSV) | ✅ | ✅ | ✅ (solo lo propio) | ✅ (solo lo propio) | `/api/exportar` con la sesión del usuario → RLS; auditado con `log_export` |
+| Exportar reportes diarios y actividades | ✅ | ✅ | ❌ | ❌ | `EXPORT_ROLES` + RLS |
 | Crear/editar proyectos y tableros | ✅ | ❌ | ❌ | ❌ | RLS `projects`/`panels` (`is_jefe`) |
 | Ver proyectos | Todos | 🔸 los suyos¹ | 🔸 los asignados² | 🔸 los asignados² | `can_access_project` |
 | Crear y asignar actividades | ✅ | 🔸 en sus proyectos¹ | ❌ | ❌ | `can_manage_project` |

@@ -2,11 +2,11 @@
 
 | Suite | Comando | Qué cubre | Último resultado (03/12/2026) |
 |---|---|---|---|
-| Unitarias (Vitest) | `npm test` | Cronómetro, superposición, SLA, avance ponderado, N/D, fechas Lima, validaciones Zod, marca de agua | ✅ **42/42 pasaron** |
-| Base de datos (SQL) | `PGHOST=… scripts/test-db.sh` | Migraciones completas + flujo MVP con RLS real por rol (40 verificaciones) | ✅ **Pasó** en PostgreSQL 16 local con un stub de `auth` |
-| Humo E2E (Playwright) | `npm run build && npm start` y luego `npm run test:e2e` | Rutas protegidas → /login (escritorio y móvil), manifest, SW, iconos, página offline, cabeceras de seguridad | ✅ **17/17 pasaron** |
+| Unitarias (Vitest) | `npm test` | Cronómetro, superposición, SLA, avance ponderado, N/D, fechas Lima, validaciones Zod, marca de agua | ✅ **53/53 pasaron** (incluye exportación CSV/XLSX, Pareto y validación del Kanban) |
+| Base de datos (SQL) | `PGHOST=… scripts/test-db.sh` | Migraciones completas + flujo MVP con RLS real por rol (48 verificaciones, incluye Kanban y auditoría de exportaciones) | ✅ **Pasó** en PostgreSQL 16 local con un stub de `auth` |
+| Humo E2E (Playwright) | `npm run build && npm start` y luego `npm run test:e2e` | Rutas protegidas → /login (escritorio y móvil), manifest, SW, iconos, página offline, cabeceras de seguridad | ✅ **21/21 pasaron** (incluye /restricciones y /api/exportar) |
 | Tipos y lint | `npm run typecheck && npm run lint` | TypeScript estricto + ESLint (reglas React/Next) | ✅ Sin errores |
-| Build | `npm run build` | Compilación de producción (26 rutas) | ✅ |
+| Build | `npm run build` | Compilación de producción (28 rutas) | ✅ |
 
 **No ejecutado aún**: pruebas contra un proyecto Supabase real (Google OAuth real, Storage, Realtime) porque no hay credenciales en este entorno. Ver la tabla de aceptación.
 
@@ -56,4 +56,12 @@ Use 3 cuentas de Google: Jefe, Supervisor y Técnico (y opcionalmente una cuarta
 13. Técnico ajeno: no ve el proyecto, la actividad, las fotos ni el urgente (pruebe también abrir la URL directa del urgente → «No encontrado»).
 
 ## Pendientes de la lista de la sección 41
-Se cubrirán en sus fases: notificaciones push (2), exportaciones (2), errores de correo (2), sincronización offline (5), importaciones inválidas (3), cálculos de productividad completos (2), restricciones de liberación FAT (4).
+Se cubrirán en sus fases: notificaciones push (2), errores de correo (2), sincronización offline (5), importaciones inválidas (3), cálculos de productividad completos (2), restricciones de liberación FAT (4).
+
+## Flujo manual de la Fase 2 (bloque 1)
+1. Proyecto → Actividades → Kanban: mover una actividad a «Pausada»; intentar moverla a «En progreso» (debe explicarlo y no moverla).
+2. Bloquear una actividad eligiendo una causa → aparece en /restricciones como abierta; moverla a «Pendiente» → queda resuelta.
+3. Crear un urgente que bloquee una actividad → en el Kanban no se puede desbloquear; al solucionarlo pasa a «Pausada».
+4. /urgentes → «Excel» y «CSV» con un filtro aplicado: el archivo respeta el filtro; con un técnico solo salen sus urgentes.
+5. /aprobaciones → exportar reportes y horas aprobadas; /auditoria muestra cada exportación.
+6. /restricciones: alternar «N.º de eventos» / «Horas bloqueadas» y filtrar por proyecto.
