@@ -9,11 +9,11 @@ export const metadata: Metadata = {
   description: `${SITE.subtitle} — ${SITE.company}`,
   applicationName: SITE.name,
   appleWebApp: { capable: true, title: "AC Smart Control", statusBarStyle: "black-translucent" },
-  icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#142E49",
+  themeColor: "#0B3B7B",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## [0.1.1] — 03/12/2026
+### Añadido
+- Logotipo oficial de AMERICORP en el login y el menú lateral; iconos de la PWA generados a partir del logo.
+- `supabase/setup/instalar_todo.sql`: instalación de la base de datos en un solo paso (generado con `scripts/build-setup-sql.sh`).
+### Cambiado
+- Azul de marca #0B3B7B (del logotipo).
+- Revisión del supervisor confirmada como opcional (valor por defecto).
+
 ## [0.1.0] — 03/12/2026 — Fase 0 + Fase 1 (MVP)
 ### Añadido
 - Documento de diseño de la Fase 0 y documentación de continuidad.

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { SITE } from "@/config/site";
 import { GoogleSignIn } from "@/features/auth/google-sign-in";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -11,13 +12,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="grid min-h-dvh place-items-center bg-brand p-4">
       <div className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-xl">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="grid size-11 place-items-center rounded-lg bg-brand text-lg font-bold text-white">AC</div>
-          <div>
-            <h1 className="text-lg font-bold leading-tight">{SITE.name}</h1>
-            <p className="text-xs text-muted">{SITE.subtitle}</p>
-          </div>
+        <div className="-mx-8 -mt-8 mb-6 rounded-t-2xl bg-[#0B3B7B] px-8 py-6">
+          <Image src="/brand/americorp-logo.png" alt="AMERICORP — Ingeniería y Medio Ambiente" width={687} height={173} priority unoptimized className="h-auto w-full" />
         </div>
+        <h1 className="text-lg font-bold leading-tight">{SITE.name}</h1>
+        <p className="mb-4 text-xs text-muted">{SITE.subtitle}</p>
         <p className="mb-6 text-sm text-muted">
           Taller Eléctrico · {SITE.plant}. Ingrese con su cuenta de Google autorizada.
         </p>

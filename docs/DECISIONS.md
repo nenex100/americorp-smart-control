@@ -14,3 +14,5 @@
 | D-010 | 03/12/2026 | SLA en tiempo calendario en la Fase 1 | El cálculo por horario de atención requiere el calendario de la Fase 2 (asistencia). Documentado en KNOWN_ISSUES. |
 | D-011 | 03/12/2026 | Revocación efectiva por estado del perfil, no por expiración del token | RLS consulta `profiles.status` en cada solicitud: suspender corta el acceso a los datos de inmediato. |
 | D-012 | 03/12/2026 | Paleta de gráficos validada (azul #257de0 / naranja #f47230) | Separación suficiente para daltonismo; el modo oscuro tiene sus propios tonos. |
+| D-013 | 03/12/2026 | Revisión del supervisor **opcional** (`approval.require_supervisor_review = false`), confirmado por el Jefe de Taller | El Jefe puede aprobar directamente; el supervisor puede validar u observar antes si lo desea. Se cambia en Configuración. |
+| D-014 | 03/12/2026 | Identidad visual con el logotipo oficial de AMERICORP; azul de marca #0B3B7B (tomado del logo) | Reemplaza el azul provisional #142E49 en el menú, el login y la PWA. |

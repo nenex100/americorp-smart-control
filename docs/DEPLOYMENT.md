@@ -9,7 +9,7 @@ Node.js 20.9 o superior (probado con 22), npm, Git. Opcional: [Supabase CLI](htt
 1. Cree un proyecto (plan **Pro** para producción; región **South America (São Paulo)**).
 2. Aplique las migraciones **en orden**:
    - Con CLI: `supabase link --project-ref <ref>` y luego `supabase db push`.
-   - O manualmente: SQL Editor → pegue cada archivo de `supabase/migrations/` en orden y ejecútelo.
+   - **O en un solo paso (recomendado para la instalación inicial):** SQL Editor → *New query* → pegue el contenido completo de `supabase/setup/instalar_todo.sql` → *Run*. Debe terminar sin errores (32 tablas en `public`). Ese archivo se regenera con `scripts/build-setup-sql.sh`.
 3. Compruebe en *Storage* que existe el bucket privado `evidence`.
 4. *Database → Replication*: la publicación `supabase_realtime` debe incluir `notifications`, `urgent_requests` y `time_entries` (la migración 05 la configura si existe).
 

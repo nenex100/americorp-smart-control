@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,12 +24,13 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   };
   return (
     <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col bg-brand text-slate-200 transition-[width] md:flex", collapsed ? "w-16" : "w-64")}>
-      <div className="flex h-16 items-center gap-2 border-b border-white/10 px-4">
-        <div className="grid size-8 shrink-0 place-items-center rounded-md bg-accent text-sm font-bold text-white">AC</div>
-        {!collapsed && (
+      <div className="flex h-16 items-center gap-2 border-b border-white/10 px-3">
+        {collapsed ? (
+          <Image src="/icons/icon-192.png" alt="AMERICORP" width={36} height={36} className="mx-auto rounded-md" />
+        ) : (
           <div className="leading-tight">
-            <p className="text-sm font-semibold text-white">AMERICORP</p>
-            <p className="text-[10px] uppercase tracking-widest text-slate-400">Smart Control</p>
+            <Image src="/brand/americorp-logo.png" alt="AMERICORP — Ingeniería y Medio Ambiente" width={168} height={44} priority unoptimized className="h-auto w-[168px]" />
+            <p className="mt-0.5 text-[10px] uppercase tracking-widest text-slate-300">Smart Control</p>
           </div>
         )}
       </div>

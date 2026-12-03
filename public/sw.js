@@ -1,8 +1,8 @@
 /* AMERICORP SMART CONTROL — Service Worker (Fase 1: shell + página sin conexión).
  * No almacena datos de negocio ni respuestas autenticadas. Offline completo y sincronización: Fase 5. */
-const VERSION = "acsc-v1";
+const VERSION = "acsc-v2";
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icons/icon.svg", "/icons/icon-192.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/brand/americorp-logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(VERSION).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -25,7 +25,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   // Recursos estáticos versionados de Next: cache-first
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/")) {
     event.respondWith(
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         const copy = res.clone();

@@ -11,8 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:db": "scripts/test-db.sh",
-    "test:e2e": "node tests/e2e/smoke.mjs",
-    "icons": "node scripts/render-icons.mjs"
+    "test:e2e": "node tests/e2e/smoke.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
