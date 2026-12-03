@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchAll } from "./fetch-all";
 import { buildTable, type ExportColumn, type ExportTable } from "@/services/export/table";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { slaState } from "@/lib/time";
@@ -19,8 +20,6 @@ export const EXPORT_ROLES: Record<ExportKind, AppRole[]> = {
   actividades: ["jefe", "supervisor"],
 };
 
-const PAGE = 1000; // límite por solicitud de PostgREST en Supabase
-const MAX_ROWS = 20000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 const CLOSED_URGENT: UrgentStatus[] = ["cerrado", "rechazado", "confirmado"];
@@ -29,19 +28,6 @@ type Q = URLSearchParams;
 const date = (q: Q, k: string) => { const v = q.get(k); return v && DATE_RE.test(v) ? v : null; };
 const uuid = (q: Q, k: string) => { const v = q.get(k); return v && UUID_RE.test(v) ? v : null; };
 const oneOf = <T extends string>(q: Q, k: string, allowed: readonly T[]) => { const v = q.get(k); return v && (allowed as readonly string[]).includes(v) ? (v as T) : null; };
-
-/** Recorre todas las páginas de una consulta (las filas siguen limitadas por RLS). */
-async function fetchAll<T>(make: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; from < MAX_ROWS; from += PAGE) {
-    const { data, error } = await make(from, from + PAGE - 1);
-    if (error) throw new Error(error.message);
-    const rows = (data ?? []) as T[];
-    out.push(...rows);
-    if (rows.length < PAGE) break;
-  }
-  return out;
-}
 
 const hrs = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(Number(n) * 100) / 100);
 

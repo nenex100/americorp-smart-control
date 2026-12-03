@@ -3,7 +3,7 @@ import type { AppRole } from "@/types/domain";
 export type IconName =
   | "LayoutDashboard" | "FolderKanban" | "CircuitBoard" | "CalendarRange" | "Factory" | "Users"
   | "Siren" | "Package" | "Wrench" | "ShieldCheck" | "FileText" | "Coins" | "BarChart3" | "History"
-  | "Settings" | "Home" | "Timer" | "UserCircle" | "ClipboardCheck" | "Bell";
+  | "Settings" | "Home" | "Timer" | "UserCircle" | "ClipboardCheck" | "Bell" | "OctagonAlert";
 
 export interface NavItem {
   href: string;
@@ -21,6 +21,7 @@ const JEFE: NavItem[] = [
   { href: "/aprobaciones", label: "Producción y aprobaciones", icon: "ClipboardCheck" },
   { href: "/usuarios", label: "Personal y usuarios", icon: "Users" },
   { href: "/urgentes", label: "Urgentes", icon: "Siren" },
+  { href: "/restricciones", label: "Restricciones", icon: "OctagonAlert" },
   { href: "/materiales", label: "Materiales", icon: "Package", phase: 3 },
   { href: "/herramientas", label: "Herramientas", icon: "Wrench", phase: 3 },
   { href: "/calidad", label: "Calidad y FAT", icon: "ShieldCheck", phase: 4 },
@@ -38,6 +39,7 @@ const SUPERVISOR: NavItem[] = [
   { href: "/aprobaciones", label: "Actividades y revisión", icon: "ClipboardCheck" },
   { href: "/jornada", label: "Mi jornada", icon: "Timer" },
   { href: "/urgentes", label: "Urgentes", icon: "Siren" },
+  { href: "/restricciones", label: "Restricciones", icon: "OctagonAlert" },
   { href: "/calidad", label: "Calidad", icon: "ShieldCheck", phase: 4 },
   { href: "/documentos", label: "Documentación", icon: "FileText", phase: 4 },
   { href: "/reportes", label: "Reportes", icon: "BarChart3", phase: 2 },

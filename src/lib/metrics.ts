@@ -25,3 +25,31 @@ export function deviationPoints(actual: number | null, planned: number | null): 
   if (actual === null || planned === null) return null;
   return Math.round((actual - planned) * 100) / 100;
 }
+
+export interface ParetoRow {
+  key: string;
+  value: number;
+  /** % del total */
+  pct: number;
+  /** % acumulado */
+  cumPct: number;
+  /** Pertenece al grupo "pocos vitales" (las causas que acumulan hasta el 80 %, incluida la que cruza el umbral). */
+  vital: boolean;
+}
+
+/** Agrupa por clave, ordena de mayor a menor y calcula el acumulado (análisis de Pareto 80/20). */
+export function pareto(items: { key: string; value: number }[], threshold = 80): ParetoRow[] {
+  const sums = new Map<string, number>();
+  for (const i of items) if (Number.isFinite(i.value) && i.value > 0) sums.set(i.key, (sums.get(i.key) ?? 0) + i.value);
+  const total = [...sums.values()].reduce((a, v) => a + v, 0);
+  if (total <= 0) return [];
+  let cum = 0;
+  return [...sums.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"))
+    .map(([key, value]) => {
+      const before = cum;
+      cum += value;
+      const r2 = (n: number) => Math.round(n * 100) / 100;
+      return { key, value: r2(value), pct: r2((value / total) * 100), cumPct: r2((cum / total) * 100), vital: (before / total) * 100 < threshold };
+    });
+}

@@ -11,7 +11,7 @@ const check = (ok, msg) => { console.log(`${ok ? "PASS" : "FAIL"} ${msg}`); if (
 const browser = await chromium.launch();
 for (const [name, viewport] of [["desktop", { width: 1280, height: 800 }], ["mobile", { width: 390, height: 844 }]]) {
   const page = await browser.newPage({ viewport });
-  for (const path of ["/", "/dashboard", "/jornada", "/urgentes/nuevo", "/usuarios"]) {
+  for (const path of ["/", "/dashboard", "/jornada", "/urgentes/nuevo", "/usuarios", "/restricciones", "/api/exportar/horas?formato=xlsx"]) {
     await page.goto(BASE + path);
     check(new URL(page.url()).pathname === "/login", `[${name}] ${path} sin sesión redirige a /login`);
   }

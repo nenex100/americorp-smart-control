@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deviationPoints, safeRatio, weightedProgress } from "@/lib/metrics";
+import { deviationPoints, pareto, safeRatio, weightedProgress } from "@/lib/metrics";
 
 describe("avance físico ponderado", () => {
   it("usa ponderaciones, no promedio simple", () => {
@@ -26,4 +26,21 @@ describe("razones seguras", () => {
 describe("desviación en puntos porcentuales", () => {
   it("real - planificado", () => expect(deviationPoints(42.5, 50)).toBe(-7.5));
   it("N/D", () => expect(deviationPoints(null, 50)).toBeNull());
+});
+
+describe("pareto", () => {
+  it("agrupa, ordena y acumula", () => {
+    const r = pareto([
+      { key: "Falta de material", value: 5 }, { key: "Planos", value: 2 }, { key: "Falta de material", value: 3 },
+      { key: "Herramienta", value: 1 }, { key: "Otro", value: 0 },
+    ]);
+    expect(r.map((x) => x.key)).toEqual(["Falta de material", "Planos", "Herramienta"]);
+    expect(r[0]).toMatchObject({ value: 8, pct: 72.73, cumPct: 72.73, vital: true });
+    expect(r[1]).toMatchObject({ cumPct: 90.91, vital: true }); // cruza el 80 %
+    expect(r[2]).toMatchObject({ cumPct: 100, vital: false });
+  });
+  it("sin datos devuelve lista vacía (N/D)", () => {
+    expect(pareto([])).toEqual([]);
+    expect(pareto([{ key: "x", value: 0 }])).toEqual([]);
+  });
 });
