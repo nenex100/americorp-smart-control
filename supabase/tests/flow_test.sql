@@ -158,4 +158,28 @@ update urgent_requests set first_response_due = now() - interval '1 minute' wher
 select pg_temp.check(escalate_overdue_urgents() = 1, 'escalamiento generado');
 select pg_temp.check(escalate_overdue_urgents() = 0, 'escalamiento no duplicado');
 
+-- Fase 2: Kanban (set_task_status) y auditoría de exportaciones
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+insert into tasks(id, project_id, panel_id, title, responsible_id)
+values ('40000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001',
+        '30000000-0000-0000-0000-000000000001','Peinado de cables TG-01','00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error($$select set_task_status('40000000-0000-0000-0000-000000000002','en_progreso')$$, 'Mi jornada');
+select pg_temp.expect_error($$select set_task_status('40000000-0000-0000-0000-000000000002','bloqueada')$$, 'causa');
+select set_task_status('40000000-0000-0000-0000-000000000002','bloqueada','Falta de planos');
+select pg_temp.check((select count(*) from work_constraints where task_id='40000000-0000-0000-0000-000000000002' and resolved_at is null) = 1, 'bloqueo manual abre restricción');
+select set_task_status('40000000-0000-0000-0000-000000000002','pendiente');
+select pg_temp.check((select count(*) from work_constraints where task_id='40000000-0000-0000-0000-000000000002' and resolved_at is null) = 0, 'desbloqueo cierra restricción');
+select log_export('horas','xlsx', 10, '{"desde":"2026-12-01"}');
+select pg_temp.check((select count(*) from audit_logs where entity='exportacion') = 1, 'exportación auditada');
+select pg_temp.expect_error($$select log_export('x','xlsx',1,null)$$, 'no válida');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error($$select set_task_status('40000000-0000-0000-0000-000000000002','cancelada')$$, 'No autorizado');
+select create_urgent_request(null, 2::smallint, 'Faltan canaletas para peinado', '20000000-0000-0000-0000-000000000001',
+  'P2', true, '30000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000002');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select set_task_status('40000000-0000-0000-0000-000000000002','pendiente')$$, 'se libera al solucionarlo');
+reset role;
+
 \echo '== TODAS LAS PRUEBAS DE FLUJO PASARON =='

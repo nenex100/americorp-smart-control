@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireProfile } from "@/lib/auth";
 import { dbFail, emptyToNull, formObject, zodFail } from "@/lib/action-utils";
-import { memberSchema, panelSchema, projectSchema, projectStatusSchema, taskSchema } from "@/validations/projects";
+import { memberSchema, panelSchema, projectSchema, projectStatusSchema, taskSchema, taskStatusSchema } from "@/validations/projects";
 import type { ActionResult } from "@/types/domain";
 
 export async function createProject(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -88,4 +88,16 @@ export async function addMember(_: ActionResult | null, fd: FormData): Promise<A
   if (error) return dbFail(error);
   revalidatePath(`/proyectos/${parsed.data.project_id}`);
   return { ok: true, message: "Personal agregado" };
+}
+
+/** Kanban: cambia el estado de una actividad mediante la RPC set_task_status (reglas en la BD). */
+export async function setTaskStatus(input: { task_id: string; status: string; cause?: string }, projectId: string): Promise<ActionResult> {
+  await requireProfile(["jefe", "supervisor"]);
+  const parsed = taskStatusSchema.safeParse(input);
+  if (!parsed.success) return zodFail(parsed.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_task_status", { p_task: parsed.data.task_id, p_status: parsed.data.status, p_cause: parsed.data.cause ?? null });
+  if (error) return dbFail(error);
+  revalidatePath(`/proyectos/${projectId}`);
+  return { ok: true, message: "Estado actualizado" };
 }

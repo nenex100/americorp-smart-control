@@ -7,12 +7,16 @@ import { DecisionBar } from "@/features/approvals/decision-bar";
 import { formatDate, formatHours, formatTime } from "@/lib/format";
 import { HOUR_TYPE_LABELS } from "@/config/labels";
 import { cn } from "@/lib/cn";
+import { ExportButtons } from "@/components/export-buttons";
+import { limaDateISO } from "@/lib/format";
 import type { ApprovalStatus, HourType } from "@/types/domain";
 
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
   const profile = await requireProfile(["jefe", "supervisor"]);
   const { ver = "pendientes" } = await searchParams;
   const supabase = await createClient();
+  const today = limaDateISO();
+  const monthAgo = limaDateISO(new Date(Date.parse(`${today}T12:00:00-05:00`) - 30 * 86_400_000));
   const pendingStatuses = profile.role === "supervisor" ? ["enviado", "corregido"] : ["enviado", "corregido", "en_revision"];
   let q = supabase.from("daily_reports")
     .select("id, report_date, status, summary, pending_items, missing_materials, observations, last_comment, submitted_at, user:user_id(full_name, role), supervisor:supervisor_id(full_name)")
@@ -33,8 +37,12 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Revisión y aprobación de reportes" subtitle={profile.role === "supervisor" ? "Revisión intermedia: valide u observe. El Jefe de Taller emite la aprobación definitiva." : "Aprobación definitiva. Los indicadores oficiales usan solo información aprobada."} />
-      <div className="mb-3 flex gap-2">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         {[["pendientes", "Pendientes"], ["todos", "Historial"]].map(([k, l]) => <Link key={k} href={`?ver=${k}`} className={cn("rounded-full px-3 py-1 text-sm", ver === k ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border")}>{l}</Link>)}
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span>Reportes (últimos 31 días):</span><ExportButtons kind="reportes" params={{ desde: monthAgo, hasta: today }} />
+          <span>Horas aprobadas:</span><ExportButtons kind="horas" params={{ desde: monthAgo, hasta: today, estado: "aprobado" }} />
+        </div>
       </div>
       {ver === "pendientes" && reports.length > 0 && <DecisionBar role={profile.role as "jefe" | "supervisor"} />}
       {reports.length === 0 ? <EmptyState title="No hay reportes por revisar" /> : (

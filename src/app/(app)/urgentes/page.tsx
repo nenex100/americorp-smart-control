@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { requestTime, slaState } from "@/lib/time";
 import { URGENT_STATUS_LABELS } from "@/config/labels";
 import { cn } from "@/lib/cn";
+import { ExportButtons } from "@/components/export-buttons";
 import type { UrgentPriority, UrgentStatus } from "@/types/domain";
 
 const CLOSED: UrgentStatus[] = ["cerrado", "rechazado", "confirmado"];
@@ -32,7 +33,7 @@ export default async function UrgentsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title="Centro de urgentes" subtitle={`${rows.length} requerimiento(s)`}
-        actions={<Link href="/urgentes/nuevo" className={buttonClass("danger")}><Siren className="size-4" /> Reportar urgente</Link>} />
+        actions={<><ExportButtons kind="urgentes" params={{ ver, prioridad: sp.prioridad, estado: sp.estado }} /><Link href="/urgentes/nuevo" className={buttonClass("danger")}><Siren className="size-4" /> Reportar urgente</Link></>} />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {tabs.map(([k, l]) => <Link key={k} href={`?ver=${k}`} className={cn("rounded-full px-3 py-1 text-sm", ver === k ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border")}>{l}</Link>)}
         <form className="ml-auto flex gap-2">

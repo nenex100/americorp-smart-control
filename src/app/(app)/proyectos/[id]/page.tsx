@@ -8,7 +8,9 @@ import { Card, CardTitle, DemoBadge, EmptyState, PageHeader, Progress } from "@/
 import { PriorityBadge, ProjectStatusBadge, TaskStatusBadge, UrgentPriorityBadge, UrgentStatusBadge } from "@/components/ui/status-badges";
 import { EvidenceGallery } from "@/components/evidence-gallery";
 import { MemberForm, PanelForm, ProjectStatusForm, TaskForm } from "@/features/projects/forms";
-import { formatDate, formatHours, formatPercent, orNotIndicated } from "@/lib/format";
+import { TaskKanban } from "@/features/projects/kanban";
+import { ExportButtons } from "@/components/export-buttons";
+import { formatDate, formatHours, formatPercent, limaDateISO, orNotIndicated } from "@/lib/format";
 import { deviationPoints, weightedProgress } from "@/lib/metrics";
 import { ROLE_LABELS } from "@/config/labels";
 import { cn } from "@/lib/cn";
@@ -19,10 +21,10 @@ const TABS = [
   ["horas", "Horas-hombre"], ["urgentes", "Urgentes"], ["fotos", "Fotografías"],
 ] as const;
 
-export default async function ProjectDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function ProjectDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; vista?: string }> }) {
   const profile = await requireProfile(["jefe", "supervisor"]);
   const { id } = await params;
-  const { tab = "resumen" } = await searchParams;
+  const { tab = "resumen", vista = "kanban" } = await searchParams;
   const supabase = await createClient();
   const { data: project } = await supabase.from("projects").select("*, clients(name), supervisor:supervisor_id(full_name)").eq("id", id).maybeSingle();
   if (!project) notFound();
@@ -80,29 +82,35 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
 
       {tab === "actividades" && (
         <div className="space-y-4">
-          {<Card><CardTitle>Nueva actividad</CardTitle><TaskFormLoader projectId={id} panels={panels ?? []} /></Card>}
+          <div className="flex flex-wrap items-center gap-2">
+            {[["kanban", "Kanban"], ["lista", "Lista"]].map(([k, l]) => <Link key={k} href={`?tab=actividades&vista=${k}`} className={cn("rounded-full px-3 py-1 text-sm", vista === k ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border")}>{l}</Link>)}
+            <div className="ml-auto"><ExportButtons kind="actividades" params={{ proyecto: id }} /></div>
+          </div>
+          {vista === "kanban" ? <KanbanLoader projectId={id} tasks={tasks} /> : (
           <Card className="overflow-x-auto p-0">
-            {tasks.length === 0 ? <div className="p-4"><EmptyState title="Sin actividades" /></div> : (
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 text-left text-xs uppercase text-muted dark:bg-slate-900"><tr>
-                  <th className="p-3">Actividad</th><th className="p-3">TAG</th><th className="p-3">Responsable</th><th className="p-3">Plazo</th>
-                  <th className="p-3">Pond.</th><th className="p-3">Rep. / Aprob.</th><th className="p-3">Estado</th></tr></thead>
-                <tbody className="divide-y divide-border">
-                  {tasks.map((t) => (
-                    <tr key={t.id}>
-                      <td className="p-3"><p className="font-medium">{t.title}</p><p className="text-xs text-muted">{t.production_stages?.name ?? ""}</p></td>
-                      <td className="p-3">{t.panels?.tag ?? "—"}</td>
-                      <td className="p-3">{t.responsible?.full_name ?? "—"}</td>
-                      <td className="p-3 text-xs">{formatDate(t.planned_start)} – {formatDate(t.planned_end)}</td>
-                      <td className="tabular p-3">{t.weight ?? "—"}</td>
-                      <td className="tabular p-3">{formatPercent(Number(t.progress_reported), 0)} / <b>{formatPercent(Number(t.progress_approved), 0)}</b></td>
-                      <td className="p-3"><TaskStatusBadge s={t.status} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </Card>
+              {tasks.length === 0 ? <div className="p-4"><EmptyState title="Sin actividades" /></div> : (
+                <table className="w-full text-sm">
+                  <thead className="bg-slate-50 text-left text-xs uppercase text-muted dark:bg-slate-900"><tr>
+                    <th className="p-3">Actividad</th><th className="p-3">TAG</th><th className="p-3">Responsable</th><th className="p-3">Plazo</th>
+                    <th className="p-3">Pond.</th><th className="p-3">Rep. / Aprob.</th><th className="p-3">Estado</th></tr></thead>
+                  <tbody className="divide-y divide-border">
+                    {tasks.map((t) => (
+                      <tr key={t.id}>
+                        <td className="p-3"><p className="font-medium">{t.title}</p><p className="text-xs text-muted">{t.production_stages?.name ?? ""}</p></td>
+                        <td className="p-3">{t.panels?.tag ?? "—"}</td>
+                        <td className="p-3">{t.responsible?.full_name ?? "—"}</td>
+                        <td className="p-3 text-xs">{formatDate(t.planned_start)} – {formatDate(t.planned_end)}</td>
+                        <td className="tabular p-3">{t.weight ?? "—"}</td>
+                        <td className="tabular p-3">{formatPercent(Number(t.progress_reported), 0)} / <b>{formatPercent(Number(t.progress_approved), 0)}</b></td>
+                        <td className="p-3"><TaskStatusBadge s={t.status} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
+          )}
+          <Card><CardTitle>Nueva actividad</CardTitle><TaskFormLoader projectId={id} panels={panels ?? []} /></Card>
         </div>
       )}
 
@@ -183,7 +191,7 @@ async function HoursTab({ projectId, budget }: { projectId: string; budget: numb
   const sum = (f: (r: typeof rows[number]) => boolean) => rows.filter(f).reduce((a, r) => a + Number(r.hours), 0);
   return (
     <Card>
-      <CardTitle>Horas-hombre del proyecto</CardTitle>
+      <CardTitle action={<ExportButtons kind="horas" params={{ proyecto: projectId }} />}>Horas-hombre del proyecto</CardTitle>
       <div className="grid gap-4 sm:grid-cols-4">
         <Stat label="Presupuestadas" value={budget !== null ? formatHours(Number(budget)) : "N/D"} />
         <Stat label="Registradas" value={formatHours(sum(() => true))} />
@@ -208,5 +216,22 @@ async function UrgentsTab({ projectId }: { projectId: string }) {
         </Link></li>
       ))}
     </ul></Card>
+  );
+}
+
+async function KanbanLoader({ projectId, tasks }: { projectId: string; tasks: (Task & { panels: { tag: string } | null; production_stages: { name: string } | null; responsible: { full_name: string | null } | null })[] }) {
+  const supabase = await createClient();
+  const [{ data: running }, { data: cats }] = await Promise.all([
+    supabase.from("time_entries").select("task_id").eq("project_id", projectId).is("ended_at", null),
+    supabase.from("request_categories").select("name").order("sort_order"),
+  ]);
+  const runningIds = new Set((running ?? []).map((r) => r.task_id as string));
+  return (
+    <TaskKanban projectId={projectId} today={limaDateISO()} causes={(cats ?? []).map((c) => c.name as string)}
+      tasks={tasks.map((t) => ({
+        id: t.id, title: t.title, status: t.status, tag: t.panels?.tag ?? null, stage: t.production_stages?.name ?? null,
+        responsible: t.responsible?.full_name ?? null, planned_end: t.planned_end, progress_reported: Number(t.progress_reported),
+        progress_approved: Number(t.progress_approved), running: runningIds.has(t.id),
+      }))} />
   );
 }

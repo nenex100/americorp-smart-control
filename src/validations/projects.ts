@@ -78,3 +78,11 @@ export const taskSchema = z.object({
 });
 
 export const memberSchema = z.object({ project_id: z.uuid(), user_id: z.uuid() });
+
+export const TASK_STATUSES = ["pendiente", "en_progreso", "pausada", "bloqueada", "completada", "cancelada"] as const;
+/** Cambio de estado desde el Kanban. "En progreso" lo inicia solo el trabajador (Mi jornada). */
+export const taskStatusSchema = z.object({
+  task_id: z.uuid(),
+  status: z.enum(TASK_STATUSES).refine((s) => s !== "en_progreso", "Solo el trabajador inicia la actividad desde Mi jornada"),
+  cause: z.string().trim().max(200).optional(),
+}).refine((d) => d.status !== "bloqueada" || (d.cause?.length ?? 0) >= 3, { message: "Indique la causa del bloqueo", path: ["cause"] });
