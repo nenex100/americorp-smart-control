@@ -183,4 +183,33 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 select pg_temp.expect_error($$select set_task_status('40000000-0000-0000-0000-000000000002','pendiente')$$, 'se libera al solucionarlo');
 reset role;
 
+-- Gerencia (solo lectura) y correo corporativo verificado para Jefe/Gerencia
+insert into auth.users(id, email, email_confirmed_at) values
+ ('00000000-0000-0000-0000-000000000011','gerente@americorpservicios.com', now()),
+ ('00000000-0000-0000-0000-000000000012','falso@americorpservicios.com', null),
+ ('00000000-0000-0000-0000-000000000013','gerente.gmail@gmail.com', now());
+select pg_temp.check((select is_technical_admin from profiles where email = 'jefe@demo.pe'), 'primer administrador marcado como técnico');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($$update profiles set role='gerencia', status='activo' where email='falso@americorpservicios.com'$$, 'verificado');
+select pg_temp.expect_error($$update profiles set role='gerencia', status='activo' where email='gerente.gmail@gmail.com'$$, 'verificado');
+select pg_temp.expect_error($$update profiles set role='jefe', status='activo' where email='gerente.gmail@gmail.com'$$, 'verificado');
+update profiles set role='gerencia', status='activo' where email='gerente@americorpservicios.com';
+update profiles set role='tecnico', status='activo' where email='gerente.gmail@gmail.com';
+select pg_temp.expect_error($$update profiles set is_technical_admin = true where email='gerente.gmail@gmail.com'$$, 'administrador técnico');
+reset role;
+select pg_temp.as_user('00000000-0000-0000-0000-000000000011');
+select pg_temp.check((select count(*) from projects) = 2, 'gerencia ve todos los proyectos');
+select pg_temp.check((select count(*) from tasks) = 2, 'gerencia ve todas las actividades');
+select pg_temp.check((select count(*) from time_entries) > 0, 'gerencia ve horas');
+select pg_temp.check((select count(*) from urgent_requests) > 0, 'gerencia ve urgentes');
+select pg_temp.check((select count(*) from audit_logs) > 0, 'gerencia ve auditoría');
+select pg_temp.check((select count(*) from notifications where user_id <> auth.uid()) = 0, 'gerencia no ve notificaciones ajenas');
+update projects set name = 'x';
+select pg_temp.check((select count(*) from projects where name = 'x') = 0, 'gerencia no modifica proyectos');
+select pg_temp.expect_error($$insert into clients(name) values ('x')$$, 'solo lectura');
+select pg_temp.expect_error($$select create_urgent_request(null, 3::smallint, 'Prueba gerencia', null, 'P3', false)$$, 'solo lectura');
+select pg_temp.expect_error($$select decide_daily_report((select id from daily_reports limit 1), 'aprobar', null)$$, 'Solo el Jefe');
+select log_export('urgentes','csv', 1, null);
+reset role;
+
 \echo '== TODAS LAS PRUEBAS DE FLUJO PASARON =='

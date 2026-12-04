@@ -14,10 +14,10 @@ export function OnboardingForm({ email, defaultName }: { email: string; defaultN
           <input id="full_name" name="full_name" className={inputClass} defaultValue={defaultName} required autoComplete="name" />
         </Field>
         <Field label="Cargo solicitado" name="requested_position" required error={fe?.requested_position?.[0]}
-          hint="El rol definitivo lo asigna el Jefe de Taller.">
+          hint="El rol definitivo lo asigna el Jefe de Taller. Jefe de Taller y Gerencia deben registrarse con su correo corporativo @americorpservicios.com y confirmarlo.">
           <select id="requested_position" name="requested_position" className={inputClass} required defaultValue="">
             <option value="" disabled>Seleccione…</option>
-            <option>Supervisor</option><option>Técnico</option><option>Practicante</option><option>Otro</option>
+            <option>Jefe de Taller</option><option>Gerencia</option><option>Supervisor</option><option>Técnico</option><option>Practicante</option><option>Otro</option>
           </select>
         </Field>
         <Field label="Especialidad" name="specialty" required error={fe?.specialty?.[0]}>

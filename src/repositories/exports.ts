@@ -14,10 +14,10 @@ export type ExportKind = (typeof EXPORT_KINDS)[number];
 
 /** Roles que pueden usar cada exportación (además, RLS limita las filas visibles). */
 export const EXPORT_ROLES: Record<ExportKind, AppRole[]> = {
-  urgentes: ["jefe", "supervisor", "tecnico", "practicante"],
-  horas: ["jefe", "supervisor", "tecnico", "practicante"],
-  reportes: ["jefe", "supervisor"],
-  actividades: ["jefe", "supervisor"],
+  urgentes: ["jefe", "gerencia", "supervisor", "tecnico", "practicante"],
+  horas: ["jefe", "gerencia", "supervisor", "tecnico", "practicante"],
+  reportes: ["jefe", "gerencia", "supervisor"],
+  actividades: ["jefe", "gerencia", "supervisor"],
 };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;

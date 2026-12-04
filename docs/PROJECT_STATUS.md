@@ -19,7 +19,7 @@ Exportaciones XLSX/CSV (urgentes, horas, reportes, actividades) con auditoría �
 Fases 2–5 (ver ROADMAP.md).
 
 ### Migraciones
-`20261203000001` a `20261203000008` (aún no aplicadas en ningún Supabase).
+`20261203000001` a `20261204000011` (aún no aplicadas en ningún Supabase).
 
 ### Pruebas
 Unitarias 53/53 ✅ · BD 48 verificaciones ✅ · humo E2E 21/21 ✅ · typecheck/lint/build ✅. No ejecutadas: pruebas con Supabase real.
@@ -28,7 +28,7 @@ Unitarias 53/53 ✅ · BD 48 verificaciones ✅ · humo E2E 21/21 ✅ · typeche
 Ninguno conocido. Limitaciones en KNOWN_ISSUES.md.
 
 ### Decisiones
-D-001 a D-017 (DECISIONS.md).
+D-001 a D-021 (DECISIONS.md).
 
 ### Próxima actividad
 1. Crear el repositorio privado `nenex100/americorp-smart-control` (vacío) e instalar la app de Claude en él; subir el código desde `americorp-smart-control.bundle` (todo el historial).
@@ -42,3 +42,4 @@ D-001 a D-017 (DECISIONS.md).
 | 03/12/2026 | Fase 0 + implementación Fase 1 | Diseño, esquema BD con RLS y pruebas, app completa del MVP, documentación |
 | 03/12/2026 | Identidad visual + instalación | Logo oficial, iconos PWA, SQL de instalación en un paso (probado: 32 tablas); revisión del supervisor confirmada como opcional |
 | 03/12/2026 | Fase 2 bloque 1 | Exportaciones XLSX/CSV auditadas, Kanban con reglas en BD, restricciones y Pareto; migración 08 |
+| 04/12/2026 | Puesta en línea | Repositorio en GitHub, Supabase + Google + Vercel; corrección de permisos e ingreso; correo y contraseña; rol Gerencia y correo corporativo verificado |

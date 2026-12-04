@@ -24,6 +24,11 @@ export async function requireProfile(roles?: AppRole[]): Promise<Profile & { rol
   return profile as Profile & { role: AppRole };
 }
 
+/** Gerencia: acceso de solo lectura (la BD además rechaza cualquier escritura). */
+export function isReadOnly(role: AppRole): boolean {
+  return role === "gerencia";
+}
+
 export function homeFor(role: AppRole): string {
   return role === "tecnico" || role === "practicante" ? "/inicio" : "/dashboard";
 }

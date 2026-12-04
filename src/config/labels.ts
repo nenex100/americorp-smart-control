@@ -4,7 +4,7 @@ import type {
 } from "@/types/domain";
 
 export const ROLE_LABELS: Record<AppRole, string> = {
-  jefe: "Jefe de Taller", supervisor: "Supervisor", tecnico: "Técnico", practicante: "Practicante",
+  jefe: "Jefe de Taller", gerencia: "Gerencia", supervisor: "Supervisor", tecnico: "Técnico", practicante: "Practicante",
 };
 export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   pendiente: "Pendiente", activo: "Activo", suspendido: "Suspendido", desactivado: "Desactivado",

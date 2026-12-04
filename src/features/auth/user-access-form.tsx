@@ -5,7 +5,8 @@ import { Button, inputClass } from "@/components/ui/primitives";
 import { ROLE_LABELS } from "@/config/labels";
 import type { AppRole, UserStatus } from "@/types/domain";
 
-export function UserAccessForm({ userId, role, status }: { userId: string; role: AppRole | null; status: UserStatus }) {
+/** canBeExecutive: correo corporativo verificado (o administrador técnico) → puede ser Jefe de Taller o Gerencia. */
+export function UserAccessForm({ userId, role, status, canBeExecutive }: { userId: string; role: AppRole | null; status: UserStatus; canBeExecutive: boolean }) {
   const [state, action, pending] = useActionState(updateUserAccess, null);
   return (
     <form action={action} className="flex flex-wrap items-center gap-2"
@@ -15,8 +16,11 @@ export function UserAccessForm({ userId, role, status }: { userId: string; role:
         if (fd.get("status") !== "activo" && status === "activo" && !confirm("¿Revocar el acceso de este usuario?")) e.preventDefault();
       }}>
       <input type="hidden" name="user_id" value={userId} />
-      <select name="role" defaultValue={role ?? "tecnico"} className={`${inputClass} w-40`} aria-label="Rol">
-        {Object.entries(ROLE_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      <select name="role" defaultValue={role ?? "tecnico"} className={`${inputClass} w-48`} aria-label="Rol">
+        {Object.entries(ROLE_LABELS).map(([v, l]) => {
+          const executive = v === "jefe" || v === "gerencia";
+          return <option key={v} value={v} disabled={executive && !canBeExecutive}>{l}{executive && !canBeExecutive ? " (requiere correo corporativo verificado)" : ""}</option>;
+        })}
       </select>
       <select name="status" defaultValue={status === "pendiente" ? "activo" : status} className={`${inputClass} w-36`} aria-label="Estado">
         <option value="activo">Activo</option>

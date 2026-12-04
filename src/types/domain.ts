@@ -1,5 +1,5 @@
 // Tipos de dominio alineados con supabase/migrations. Regenerables con `supabase gen types`.
-export type AppRole = "jefe" | "supervisor" | "tecnico" | "practicante";
+export type AppRole = "jefe" | "gerencia" | "supervisor" | "tecnico" | "practicante";
 export type UserStatus = "pendiente" | "activo" | "suspendido" | "desactivado";
 export type ProjectStatus =
   | "pendiente" | "en_ingenieria" | "pendiente_materiales" | "en_fabricacion" | "en_inspeccion"

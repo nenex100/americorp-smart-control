@@ -1,4 +1,5 @@
-import { requireProfile } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { isReadOnly, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Card, PageHeader } from "@/components/ui/primitives";
 import { UrgentForm } from "@/features/urgents/urgent-form";
@@ -7,6 +8,7 @@ export const metadata = { title: "Reportar urgente" };
 
 export default async function NewUrgentPage({ searchParams }: { searchParams: Promise<{ proyecto?: string; tarea?: string; tablero?: string }> }) {
   const profile = await requireProfile();
+  if (isReadOnly(profile.role)) redirect("/sin-permiso");
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data: categories }, { data: sla }, { data: projects }, { data: tasks }] = await Promise.all([

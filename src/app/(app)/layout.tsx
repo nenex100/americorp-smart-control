@@ -1,4 +1,4 @@
-import { requireProfile } from "@/lib/auth";
+import { isReadOnly, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { mobileNavFor, navFor } from "@/config/navigation";
 import { ROLE_LABELS } from "@/config/labels";
@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <p className="truncate text-xs text-muted">{profile.full_name ?? profile.email} · {ROLE_LABELS[profile.role]}</p>
           </div>
           <ConnectionIndicator />
-          <UrgentHeaderButton />
+          {!isReadOnly(profile.role) && <UrgentHeaderButton />}
           <NotificationBell userId={profile.id} initialUnread={count ?? 0} />
           <ThemeToggle />
           <form action="/auth/signout" method="post">
@@ -37,7 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-36 md:p-6 md:pb-10">{children}</main>
       </div>
-      <UrgentFab />
+      {!isReadOnly(profile.role) && <UrgentFab />}
       <MobileNav items={mobileNavFor(profile.role)} />
     </div>
   );

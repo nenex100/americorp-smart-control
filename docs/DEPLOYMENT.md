@@ -20,6 +20,8 @@ Node.js 20.9 o superior (probado con 22), npm, Git. Opcional: [Supabase CLI](htt
    - URI de redirección: `https://<ref>.supabase.co/auth/v1/callback`.
 3. Supabase → *Authentication → Providers → Google*: pegue el Client ID y el Client Secret.
 4. Supabase → *Authentication → URL Configuration*: Site URL = `https://<su-dominio>`; Redirect URLs = `https://<su-dominio>/auth/callback` y `http://localhost:3000/auth/callback`.
+6. **Correo de verificación (obligatorio para Jefe y Gerencia):** Supabase → *Authentication → Emails → SMTP Settings* → active *Custom SMTP*. Opciones: (a) buzón corporativo Microsoft 365 (`smtp.office365.com`, puerto 587; el área de sistemas debe habilitar «SMTP AUTH» para ese buzón), o (b) una cuenta Gmail con «contraseña de aplicación» (`smtp.gmail.com`, 587). Luego *Sign In / Providers* → **Confirm email: activado**. Las credenciales SMTP se escriben solo en Supabase.
+7. **Actualizaciones de una instalación existente:** ejecute en el SQL Editor, en orden y **por separado**, las migraciones nuevas (`…09_grants.sql`, `…10_rol_gerencia.sql` sola, luego `…11_gerencia_correo_corporativo.sql`).
 5. **Publicar la app (cuentas Gmail, tipo Externo):** Google exige URL de página principal y de política de privacidad. Tras desplegar, en *Google Auth Platform → Información de la marca* complete página principal `https://<su-dominio>/login` y política de privacidad `https://<su-dominio>/privacidad` (página pública incluida en la app; revise su texto con el responsable de datos personales). Luego *Público → Publicar app*. Mientras tanto, en modo «Prueba», agregue los correos en *Usuarios de prueba* (máx. 100). No suba logotipo: obligaría a la verificación de Google.
 
 ## 3. Variables de entorno

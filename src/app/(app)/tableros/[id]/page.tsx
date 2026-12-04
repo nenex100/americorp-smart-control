@@ -19,7 +19,7 @@ const SPEC: [string, string][] = [
 ];
 
 export default async function PanelDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requireProfile(["jefe", "supervisor"]);
+  await requireProfile(["jefe", "supervisor", "gerencia"]);
   const { id } = await params;
   const supabase = await createClient();
   const { data } = await supabase.from("panels").select("*, projects(id, name, internal_code, clients(name)), panel_types(name), responsible:responsible_id(full_name)").eq("id", id).maybeSingle();

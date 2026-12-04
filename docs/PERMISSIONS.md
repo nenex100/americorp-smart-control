@@ -12,6 +12,8 @@ Leyenda: ✅ permitido · 🔸 limitado (ver nota) · ❌ no permitido · F*n* =
 |---|---|---|---|---|---|
 | Aprobar usuarios, asignar rol, suspender o revocar | ✅ | ❌ | ❌ | ❌ | trigger `protect_profile_privileges` + RLS `profiles` |
 | Editar sus datos personales | ✅ | ✅ | ✅ | ✅ | RLS (rol/estado/correo protegidos) |
+| **Gerencia**: ver dashboard, proyectos, tableros, producción, urgentes, restricciones, auditoría y exportar | ✅ | ❌ | ❌ | ❌ | Rol `gerencia`: políticas `gerencia_read` + triggers `zz_deny_gerencia_write` (no escribe nada) |
+| Asignar rol Jefe de Taller o Gerencia | ✅ (solo a cuentas con correo @americorpservicios.com verificado) | ❌ | ❌ | ❌ | trigger `profiles_zz_corporate_roles` |
 | Cambiar estado de actividades en el Kanban | ✅ | ✅ (sus proyectos) | ❌ | ❌ | RPC `set_task_status` (`can_manage_project`) |
 | Ver restricciones de producción y Pareto | ✅ | ✅ (sus proyectos) | ❌ | ❌ | `requireProfile` + RLS `work_constraints` |
 | Exportar urgentes y horas (XLSX/CSV) | ✅ | ✅ | ✅ (solo lo propio) | ✅ (solo lo propio) | `/api/exportar` con la sesión del usuario → RLS; auditado con `log_export` |

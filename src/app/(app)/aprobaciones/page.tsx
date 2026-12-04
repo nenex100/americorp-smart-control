@@ -12,7 +12,7 @@ import { limaDateISO } from "@/lib/format";
 import type { ApprovalStatus, HourType } from "@/types/domain";
 
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
-  const profile = await requireProfile(["jefe", "supervisor"]);
+  const profile = await requireProfile(["jefe", "supervisor", "gerencia"]);
   const { ver = "pendientes" } = await searchParams;
   const supabase = await createClient();
   const today = limaDateISO();
@@ -36,7 +36,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title="Revisión y aprobación de reportes" subtitle={profile.role === "supervisor" ? "Revisión intermedia: valide u observe. El Jefe de Taller emite la aprobación definitiva." : "Aprobación definitiva. Los indicadores oficiales usan solo información aprobada."} />
+      <PageHeader title="Revisión y aprobación de reportes" subtitle={profile.role === "gerencia" ? "Consulta de reportes diarios (solo lectura)." : profile.role === "supervisor" ? "Revisión intermedia: valide u observe. El Jefe de Taller emite la aprobación definitiva." : "Aprobación definitiva. Los indicadores oficiales usan solo información aprobada."} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {[["pendientes", "Pendientes"], ["todos", "Historial"]].map(([k, l]) => <Link key={k} href={`?ver=${k}`} className={cn("rounded-full px-3 py-1 text-sm", ver === k ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border")}>{l}</Link>)}
         <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -44,7 +44,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
           <span>Horas aprobadas:</span><ExportButtons kind="horas" params={{ desde: monthAgo, hasta: today, estado: "aprobado" }} />
         </div>
       </div>
-      {ver === "pendientes" && reports.length > 0 && <DecisionBar role={profile.role as "jefe" | "supervisor"} />}
+      {ver === "pendientes" && reports.length > 0 && profile.role !== "gerencia" && <DecisionBar role={profile.role as "jefe" | "supervisor"} />}
       {reports.length === 0 ? <EmptyState title="No hay reportes por revisar" /> : (
         <div className="space-y-3">
           {reports.map((r) => {

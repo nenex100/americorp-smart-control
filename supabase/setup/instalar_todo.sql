@@ -1,9 +1,10 @@
 -- AMERICORP SMART CONTROL — instalación completa de la base de datos
 -- Generado por scripts/build-setup-sql.sh. Ejecutar UNA sola vez en un proyecto Supabase NUEVO.
 -- Para actualizaciones posteriores use solo las migraciones nuevas.
-begin;
+-- Cada migración va en su propia transacción (un valor nuevo de enum no puede usarse en la misma).
 
 -- ===== 20261203000001_core.sql =====
+begin;
 -- AMERICORP SMART CONTROL — Fase 1: núcleo (usuarios, roles, auditoría, configuración)
 -- Todas las marcas temporales se guardan en timestamptz (UTC) y se presentan en America/Lima.
 
@@ -267,7 +268,10 @@ create policy holidays_write on holidays for all to authenticated
 
 revoke update, delete, truncate on audit_logs from authenticated, anon;
 
+commit;
+
 -- ===== 20261203000002_projects.sql =====
+begin;
 -- Fase 1: clientes, proyectos, tableros, etapas, actividades y asignaciones
 
 create type project_status as enum (
@@ -523,7 +527,10 @@ create policy deps_write on task_dependencies for all to authenticated
   using (exists (select 1 from tasks t where t.id = task_id and can_manage_project(t.project_id)))
   with check (exists (select 1 from tasks t where t.id = task_id and can_manage_project(t.project_id)));
 
+commit;
+
 -- ===== 20261203000003_production.sql =====
+begin;
 -- Fase 1: Mi jornada, horas-hombre, avances, reportes diarios, aprobaciones y evidencias
 
 create type hour_type as enum ('productiva','apoyo','espera','retrabajo','administrativa',
@@ -980,7 +987,10 @@ revoke update on daily_reports from authenticated;
 grant update (summary, pending_items, missing_materials, observations) on daily_reports to authenticated;
 revoke insert, update on time_entries, progress_records, approvals from authenticated;
 
+commit;
+
 -- ===== 20261203000004_urgents_notifications.sql =====
+begin;
 -- Fase 1: Centro de urgentes, SLA, escalamiento y notificaciones internas
 
 create type urgent_priority as enum ('P1','P2','P3','P4');
@@ -1381,7 +1391,10 @@ grant update (read_at) on notifications to authenticated;
 revoke insert, update, delete on urgent_requests, request_status_history, request_comments,
   request_escalations, work_constraints from authenticated;
 
+commit;
+
 -- ===== 20261203000005_reference_data.sql =====
+begin;
 -- Datos de referencia (NO son datos de demostración). Configurables desde la app o SQL.
 
 insert into roles(code, name, description) values
@@ -1461,7 +1474,10 @@ do $$ begin
   end if;
 end $$;
 
+commit;
+
 -- ===== 20261203000006_storage.sql =====
+begin;
 -- Almacenamiento privado de evidencias. Ruta obligatoria: {user_id}/{yyyy}/{mm}/{uuid}-{original|processed}.jpg
 -- Lectura mediante URLs firmadas generadas en el servidor tras validar acceso a la fila evidence_files.
 
@@ -1489,7 +1505,10 @@ do $$ begin
   end if;
 end $$;
 
+commit;
+
 -- ===== 20261203000007_task_notifications.sql =====
+begin;
 -- Notificar al trabajador cuando se le asigna una actividad
 create or replace function notify_task_assignment() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -1535,7 +1554,10 @@ end $$;
 create trigger daily_reports_notify after update of status on daily_reports
   for each row execute function notify_report_submitted();
 
+commit;
+
 -- ===== 20261203000008_kanban_exports.sql =====
+begin;
 -- Fase 2 (bloque 1): cambio de estado de actividades desde el Kanban y auditoría de exportaciones.
 -- Migración aditiva: no modifica ni elimina datos existentes.
 
@@ -1602,7 +1624,10 @@ end $$;
 revoke all on function log_export(text, text, integer, jsonb) from public, anon;
 grant execute on function log_export(text, text, integer, jsonb) to authenticated;
 
+commit;
+
 -- ===== 20261204000009_grants.sql =====
+begin;
 -- Permisos explícitos para el rol `authenticated`.
 -- Los proyectos Supabase nuevos ya NO otorgan privilegios automáticos sobre las tablas del esquema
 -- public: sin esto, un usuario con sesión recibe «permission denied» y no puede leer ni su perfil.
@@ -1639,5 +1664,171 @@ revoke all on function escalate_overdue_urgents() from public, anon, authenticat
 alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema public grant usage, select on sequences to authenticated;
 alter default privileges in schema public grant execute on functions to authenticated;
+
+commit;
+
+-- ===== 20261204000010_rol_gerencia.sql =====
+begin;
+-- Nuevo rol Gerencia (consulta de toda la información, solo lectura).
+-- Va en una migración propia: PostgreSQL no permite usar un valor nuevo de un enum en la misma
+-- transacción en que se agrega. Ejecutar sola, antes de …11_gerencia_correo_corporativo.sql.
+alter type app_role add value if not exists 'gerencia';
+
+commit;
+
+-- ===== 20261204000011_gerencia_correo_corporativo.sql =====
+begin;
+-- Gerencia (solo lectura) y correo corporativo verificado para Jefe de Taller y Gerencia.
+-- Reglas:
+--  * Los roles Jefe de Taller y Gerencia solo se asignan a cuentas cuyo correo pertenece al dominio
+--    corporativo (system_settings 'security.corporate_domain') y está VERIFICADO (email_confirmed_at).
+--  * Excepción: el administrador técnico creado con bootstrap_first_admin (is_technical_admin).
+--  * Gerencia puede leer toda la información (salvo notificaciones y preferencias personales) y
+--    exportar; cualquier escritura se rechaza en la base de datos.
+-- Migración aditiva e idempotente.
+
+alter table profiles add column if not exists is_technical_admin boolean not null default false;
+comment on column profiles.is_technical_admin is 'Administrador técnico (bootstrap): exento de la regla de correo corporativo';
+
+insert into roles(code, name, description)
+values ('gerencia', 'Gerencia', 'Consulta toda la información del taller (solo lectura)')
+on conflict (code) do nothing;
+
+insert into system_settings(key, value, description)
+values ('security.corporate_domain', '"americorpservicios.com"',
+        'Dominio de correo obligatorio (y verificado) para los roles Jefe de Taller y Gerencia')
+on conflict (key) do nothing;
+
+-- Los Jefes activos existentes (creados con bootstrap) quedan como administradores técnicos.
+update profiles set is_technical_admin = true
+ where role = 'jefe' and status = 'activo' and not is_technical_admin;
+
+-- ---------------------------------------------------------------------------
+-- Funciones
+-- ---------------------------------------------------------------------------
+create or replace function is_gerencia() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(current_app_role()::text = 'gerencia', false)
+$$;
+
+create or replace function corporate_domain() returns text
+language sql stable security definer set search_path = public as $$
+  select lower(coalesce((select value #>> '{}' from system_settings where key = 'security.corporate_domain'), ''))
+$$;
+
+/** ¿El usuario tiene un correo del dominio corporativo y verificado por Supabase Auth? */
+create or replace function corporate_email_verified(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from auth.users u
+    where u.id = p_user and u.email_confirmed_at is not null
+      and corporate_domain() <> ''
+      and lower(split_part(u.email, '@', 2)) = corporate_domain())
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Protección de perfiles (reemplaza la versión de la migración 01: añade is_technical_admin)
+-- ---------------------------------------------------------------------------
+create or replace function protect_profile_privileges() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (new.role is distinct from old.role
+      or new.status is distinct from old.status
+      or new.approved_by is distinct from old.approved_by
+      or new.approved_at is distinct from old.approved_at
+      or new.email is distinct from old.email)
+     and auth.uid() is not null          -- null = SQL Editor / service_role (sin usuario final)
+     and not is_jefe() then
+    raise exception 'No autorizado para modificar rol, estado o correo';
+  end if;
+  -- La marca de administrador técnico solo se cambia desde el SQL Editor.
+  if new.is_technical_admin is distinct from old.is_technical_admin and auth.uid() is not null then
+    raise exception 'No autorizado para modificar el administrador técnico';
+  end if;
+  -- Un Jefe no puede quitarse a sí mismo el rol (evita quedarse sin administrador)
+  if old.id = auth.uid() and old.role = 'jefe'
+     and (new.role is distinct from 'jefe' or new.status <> 'activo') then
+    raise exception 'El Jefe de Taller no puede revocar su propio acceso';
+  end if;
+  new.updated_at := now();
+  return new;
+end $$;
+
+/** Jefe de Taller y Gerencia exigen correo corporativo verificado (salvo administrador técnico). */
+create or replace function enforce_corporate_roles() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.role::text in ('jefe', 'gerencia') and new.status = 'activo' and not new.is_technical_admin
+     and (tg_op = 'INSERT' or new.role is distinct from old.role or new.status is distinct from old.status)
+     and not corporate_email_verified(new.id) then
+    raise exception 'Jefe de Taller y Gerencia requieren un correo @% verificado. Pida al usuario que se registre con su correo corporativo y confirme el mensaje de verificación.', corporate_domain();
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_zz_corporate_roles on profiles;
+create trigger profiles_zz_corporate_roles before insert or update on profiles
+  for each row execute function enforce_corporate_roles();
+
+-- El primer administrador queda marcado como administrador técnico.
+create or replace function bootstrap_first_admin(p_email text) returns text
+language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  if exists (select 1 from profiles where role = 'jefe' and status = 'activo') then
+    raise exception 'Ya existe un Jefe de Taller activo. Use la pantalla de Usuarios.';
+  end if;
+  select id into v_id from profiles where lower(email) = lower(p_email);
+  if v_id is null then
+    raise exception 'No existe perfil para %. Inicie sesión primero.', p_email;
+  end if;
+  update profiles set role = 'jefe', status = 'activo', onboarding_completed = true,
+         is_technical_admin = true, approved_at = now() where id = v_id;
+  return 'Jefe de Taller (administrador técnico) configurado: ' || p_email;
+end $$;
+revoke all on function bootstrap_first_admin(text) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Gerencia: lectura de todo (políticas permisivas adicionales) y escritura bloqueada
+-- ---------------------------------------------------------------------------
+do $$ declare t text; begin
+  for t in
+    select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity
+      and c.relname not in ('notifications', 'user_settings')
+  loop
+    execute format('drop policy if exists gerencia_read on %I', t);
+    execute format('create policy gerencia_read on %I for select to authenticated using (is_gerencia())', t);
+  end loop;
+end $$;
+
+create or replace function deny_gerencia_write() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if is_gerencia() then raise exception 'Gerencia tiene acceso de solo lectura'; end if;
+  return coalesce(new, old);
+end $$;
+
+do $$ declare t text; begin
+  foreach t in array array['clients','projects','project_members','panels','tasks','task_assignments',
+    'task_dependencies','daily_reports','time_entries','progress_records','approvals','evidence_files',
+    'urgent_requests','request_comments','work_constraints','system_settings','sla_policies',
+    'request_categories','holidays','work_calendars']
+  loop
+    execute format('drop trigger if exists zz_deny_gerencia_write on %I', t);
+    execute format('create trigger zz_deny_gerencia_write before insert or update or delete on %I
+                    for each row execute function deny_gerencia_write()', t);
+  end loop;
+end $$;
+
+grant execute on function is_gerencia(), corporate_domain(), corporate_email_verified(uuid) to authenticated;
+
+-- Para la pantalla de Usuarios: qué cuentas tienen correo corporativo verificado (solo el Jefe).
+create or replace function corporate_verification_status()
+returns table(user_id uuid, corporate_verified boolean)
+language sql stable security definer set search_path = public as $$
+  select p.id, corporate_email_verified(p.id) from profiles p where is_jefe()
+$$;
+revoke all on function corporate_verification_status() from public, anon;
+grant execute on function corporate_verification_status() to authenticated;
 
 commit;

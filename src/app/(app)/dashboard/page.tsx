@@ -22,7 +22,7 @@ function weekStart(): string {
 }
 
 export default async function DashboardPage() {
-  const profile = await requireProfile(["jefe", "supervisor"]);
+  const profile = await requireProfile(["jefe", "supervisor", "gerencia"]);
   const supabase = await createClient();
   const from = weekStart();
   const today = limaDateISO();
@@ -32,7 +32,7 @@ export default async function DashboardPage() {
     supabase.from("projects").select("id, internal_code, name, status, is_blocked, contract_due_date, planned_progress, tasks(weight, progress_approved)").not("status", "in", closed),
     supabase.from("panels").select("id, status, is_blocked").not("status", "in", closed),
     supabase.from("urgent_requests").select("id, code, description, priority, status, first_response_due, first_response_at, created_at").not("status", "in", "(cerrado,rechazado,confirmado)").order("priority").order("created_at"),
-    supabase.from("daily_reports").select("id", { count: "exact", head: true }).in("status", profile.role === "jefe" ? ["enviado", "corregido", "en_revision"] : ["enviado", "corregido"]).neq("user_id", profile.id),
+    supabase.from("daily_reports").select("id", { count: "exact", head: true }).in("status", profile.role === "supervisor" ? ["enviado", "corregido"] : ["enviado", "corregido", "en_revision"]).neq("user_id", profile.id),
     supabase.from("v_time_entries").select("hours, hour_type, report_status, is_overtime").gte("report_date", from).lte("report_date", today),
     supabase.from("time_entries").select("started_at, user:user_id(full_name), tasks(title, panels(tag))").is("ended_at", null),
     supabase.from("panels").select("id, tag, due_date, projects(internal_code)").not("status", "in", closed).gte("due_date", today).order("due_date").limit(6),
@@ -73,7 +73,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={profile.role === "jefe" ? "Dashboard general" : "Dashboard operativo"}
+      <PageHeader title={profile.role === "jefe" ? "Dashboard general" : profile.role === "gerencia" ? "Dashboard gerencial" : "Dashboard operativo"}
         subtitle={`Semana del ${formatDate(from)} al ${formatDate(today)} · Indicadores oficiales con información aprobada`} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {kpis.map((k) => {

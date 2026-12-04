@@ -12,7 +12,7 @@ function diff(oldV: Record<string, unknown> | null, newV: Record<string, unknown
 }
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<{ entidad?: string }> }) {
-  await requireProfile(["jefe"]);
+  await requireProfile(["jefe", "gerencia"]);
   const { entidad } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("audit_logs").select("*").order("occurred_at", { ascending: false }).limit(200);

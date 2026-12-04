@@ -9,8 +9,7 @@ out=supabase/setup/instalar_todo.sql
   echo "-- AMERICORP SMART CONTROL — instalación completa de la base de datos"
   echo "-- Generado por scripts/build-setup-sql.sh. Ejecutar UNA sola vez en un proyecto Supabase NUEVO."
   echo "-- Para actualizaciones posteriores use solo las migraciones nuevas."
-  echo "begin;"
-  for f in supabase/migrations/*.sql; do echo; echo "-- ===== $(basename "$f") ====="; cat "$f"; done
-  echo; echo "commit;"
+  echo "-- Cada migración va en su propia transacción (un valor nuevo de enum no puede usarse en la misma)."
+  for f in supabase/migrations/*.sql; do echo; echo "-- ===== $(basename "$f") ====="; echo "begin;"; cat "$f"; echo; echo "commit;"; done
 } > "$out"
 echo "Generado $out"

@@ -45,6 +45,19 @@ const SUPERVISOR: NavItem[] = [
   { href: "/reportes", label: "Reportes", icon: "BarChart3", phase: 2 },
 ];
 
+/** Gerencia: consulta de toda la información, sin acciones de gestión. */
+const GERENCIA: NavItem[] = [
+  { href: "/dashboard", label: "Dashboard gerencial", icon: "LayoutDashboard" },
+  { href: "/proyectos", label: "Proyectos", icon: "FolderKanban" },
+  { href: "/tableros", label: "Tableros eléctricos", icon: "CircuitBoard" },
+  { href: "/aprobaciones", label: "Producción", icon: "ClipboardCheck" },
+  { href: "/urgentes", label: "Urgentes", icon: "Siren" },
+  { href: "/restricciones", label: "Restricciones", icon: "OctagonAlert" },
+  { href: "/costos", label: "Costos", icon: "Coins", phase: 3 },
+  { href: "/reportes", label: "Reportes", icon: "BarChart3", phase: 2 },
+  { href: "/auditoria", label: "Auditoría", icon: "History" },
+];
+
 /** Navegación móvil inferior del técnico/practicante (5 botones). */
 const OPERATIVO: NavItem[] = [
   { href: "/inicio", label: "Inicio", icon: "Home" },
@@ -56,6 +69,7 @@ const OPERATIVO: NavItem[] = [
 
 export function navFor(role: AppRole): NavItem[] {
   if (role === "jefe") return JEFE;
+  if (role === "gerencia") return GERENCIA;
   if (role === "supervisor") return SUPERVISOR;
   return OPERATIVO;
 }

@@ -7,7 +7,7 @@ import { formatDate } from "@/lib/format";
 import type { ProjectStatus } from "@/types/domain";
 
 export default async function PanelsPage() {
-  await requireProfile(["jefe", "supervisor"]);
+  await requireProfile(["jefe", "supervisor", "gerencia"]);
   const supabase = await createClient();
   const { data } = await supabase.from("panels").select("id, tag, internal_code, status, is_blocked, due_date, is_demo, projects(name, internal_code)").order("due_date", { nullsFirst: false });
   const panels = (data ?? []) as unknown as { id: string; tag: string; internal_code: string; status: ProjectStatus; is_blocked: boolean; due_date: string | null; is_demo: boolean; projects: { name: string; internal_code: string } }[];

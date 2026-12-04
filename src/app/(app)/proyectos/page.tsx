@@ -8,7 +8,7 @@ import { formatDate, formatPercent } from "@/lib/format";
 import { weightedProgress } from "@/lib/metrics";
 
 export default async function ProjectsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const profile = await requireProfile(["jefe", "supervisor"]);
+  const profile = await requireProfile(["jefe", "supervisor", "gerencia"]);
   const { q } = await searchParams;
   let projects = await listProjects();
   if (q) {

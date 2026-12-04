@@ -2,9 +2,9 @@
 
 | Suite | Comando | Qué cubre | Último resultado (03/12/2026) |
 |---|---|---|---|
-| Unitarias (Vitest) | `npm test` | Cronómetro, superposición, SLA, avance ponderado, N/D, fechas Lima, validaciones Zod, marca de agua | ✅ **53/53 pasaron** (incluye exportación CSV/XLSX, Pareto y validación del Kanban) |
-| Base de datos (SQL) | `PGHOST=… scripts/test-db.sh` | Migraciones completas + flujo MVP con RLS real por rol (48 verificaciones, incluye Kanban y auditoría de exportaciones) | ✅ **Pasó** en PostgreSQL 16 local con un stub de `auth` |
-| Humo E2E (Playwright) | `npm run build && npm start` y luego `npm run test:e2e` | Rutas protegidas → /login (escritorio y móvil), manifest, SW, iconos, página offline, cabeceras de seguridad | ✅ **21/21 pasaron** (incluye /restricciones y /api/exportar) |
+| Unitarias (Vitest) | `npm test` | Cronómetro, superposición, SLA, avance ponderado, N/D, fechas Lima, validaciones Zod, marca de agua | ✅ **58/58 pasaron** (incluye exportación, Pareto, Kanban y registro con contraseña) |
+| Base de datos (SQL) | `PGHOST=… scripts/test-db.sh` | Migraciones completas + flujo MVP con RLS real por rol (64 verificaciones: Kanban, exportaciones, permisos explícitos, Gerencia de solo lectura y correo corporativo verificado; el stub ya no concede privilegios automáticos) | ✅ **Pasó** en PostgreSQL 16 local con un stub de `auth` |
+| Humo E2E (Playwright) | `npm run build && npm start` y luego `npm run test:e2e` | Rutas protegidas → /login (escritorio y móvil), manifest, SW, iconos, página offline, cabeceras de seguridad | ✅ **23/23 pasaron** (incluye /privacidad y reenvío del código OAuth) |
 | Tipos y lint | `npm run typecheck && npm run lint` | TypeScript estricto + ESLint (reglas React/Next) | ✅ Sin errores |
 | Build | `npm run build` | Compilación de producción (28 rutas) | ✅ |
 

@@ -28,7 +28,7 @@ const HEAD: Record<TaskStatus, string> = {
 /** Destinos que el Jefe/Supervisor puede elegir ("En progreso" lo inicia el trabajador). */
 const TARGETS = COLUMNS.filter((s) => s !== "en_progreso");
 
-export function TaskKanban({ projectId, tasks, causes, today }: { projectId: string; tasks: KanbanTask[]; causes: string[]; today: string }) {
+export function TaskKanban({ projectId, tasks, causes, today, readOnly = false }: { projectId: string; tasks: KanbanTask[]; causes: string[]; today: string; readOnly?: boolean }) {
   const [optimistic, move] = useOptimistic(tasks, (state, m: { id: string; to: TaskStatus }) => state.map((t) => (t.id === m.id ? { ...t, status: m.to } : t)));
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +56,7 @@ export function TaskKanban({ projectId, tasks, causes, today }: { projectId: str
 
   return (
     <div>
-      <p className="mb-2 text-xs text-muted">Arrastre una tarjeta o use «Mover a». «Completada» no cambia el avance aprobado: el indicador oficial depende de la aprobación de reportes.</p>
+      <p className="mb-2 text-xs text-muted">{readOnly ? "Vista de consulta (solo lectura). " : "Arrastre una tarjeta o use «Mover a». "} «Completada» no cambia el avance aprobado: el indicador oficial depende de la aprobación de reportes.</p>
       {error && <div className="mb-3"><Alert>{error}</Alert></div>}
       {blocking && (
         <div className="mb-3 rounded-lg border border-red-300 bg-red-50 p-3 dark:bg-red-950" role="dialog" aria-label="Causa del bloqueo">
@@ -94,7 +94,7 @@ export function TaskKanban({ projectId, tasks, causes, today }: { projectId: str
                 {items.map((t) => {
                   const late = t.planned_end && t.planned_end < today && !["completada", "cancelada"].includes(t.status);
                   return (
-                    <li key={t.id} draggable={!pending} onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
+                    <li key={t.id} draggable={!pending && !readOnly} onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)}
                       className="cursor-grab rounded-md border border-border bg-card p-2 text-sm shadow-sm active:cursor-grabbing">
                       <p className="font-medium leading-snug">{t.title}</p>
                       <p className="mt-0.5 text-xs text-muted">{[t.tag, t.stage].filter(Boolean).join(" · ") || "—"}</p>
@@ -104,14 +104,14 @@ export function TaskKanban({ projectId, tasks, causes, today }: { projectId: str
                         {t.planned_end && <span className={cn(late && "font-semibold text-red-600")}>Fin {formatDate(t.planned_end)}{late ? " (vencida)" : ""}</span>}
                         {t.running && <span className="font-semibold text-blue-600">● En curso</span>}
                       </div>
-                      <label className="mt-2 block">
+                      {!readOnly && <label className="mt-2 block">
                         <span className="sr-only">Mover «{t.title}» a</span>
                         <select className="h-8 w-full rounded border border-border bg-card px-1 text-xs" value="" disabled={pending}
                           onChange={(e) => { if (e.target.value) request(t, e.target.value as TaskStatus); }}>
                           <option value="">Mover a…</option>
                           {TARGETS.filter((s) => s !== t.status).map((s) => <option key={s} value={s}>{TASK_STATUS_LABELS[s]}</option>)}
                         </select>
-                      </label>
+                      </label>}
                     </li>
                   );
                 })}

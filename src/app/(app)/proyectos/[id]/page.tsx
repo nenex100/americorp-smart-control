@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireProfile } from "@/lib/auth";
+import { isReadOnly, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { listActiveUsers, listStages } from "@/repositories/projects";
 import { listEvidence } from "@/repositories/evidence";
@@ -22,7 +22,7 @@ const TABS = [
 ] as const;
 
 export default async function ProjectDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; vista?: string }> }) {
-  const profile = await requireProfile(["jefe", "supervisor"]);
+  const profile = await requireProfile(["jefe", "supervisor", "gerencia"]);
   const { id } = await params;
   const { tab = "resumen", vista = "kanban" } = await searchParams;
   const supabase = await createClient();
@@ -86,7 +86,7 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
             {[["kanban", "Kanban"], ["lista", "Lista"]].map(([k, l]) => <Link key={k} href={`?tab=actividades&vista=${k}`} className={cn("rounded-full px-3 py-1 text-sm", vista === k ? "bg-accent text-white" : "bg-card text-muted ring-1 ring-border")}>{l}</Link>)}
             <div className="ml-auto"><ExportButtons kind="actividades" params={{ proyecto: id }} /></div>
           </div>
-          {vista === "kanban" ? <KanbanLoader projectId={id} tasks={tasks} /> : (
+          {vista === "kanban" ? <KanbanLoader projectId={id} tasks={tasks} readOnly={isReadOnly(profile.role)} /> : (
           <Card className="overflow-x-auto p-0">
               {tasks.length === 0 ? <div className="p-4"><EmptyState title="Sin actividades" /></div> : (
                 <table className="w-full text-sm">
@@ -110,11 +110,11 @@ export default async function ProjectDetail({ params, searchParams }: { params: 
               )}
             </Card>
           )}
-          <Card><CardTitle>Nueva actividad</CardTitle><TaskFormLoader projectId={id} panels={panels ?? []} /></Card>
+          {!isReadOnly(profile.role) && <Card><CardTitle>Nueva actividad</CardTitle><TaskFormLoader projectId={id} panels={panels ?? []} /></Card>}
         </div>
       )}
 
-      {tab === "personal" && <PeopleTab projectId={id} />}
+      {tab === "personal" && <PeopleTab projectId={id} readOnly={isReadOnly(profile.role)} />}
       {tab === "horas" && <HoursTab projectId={id} budget={p.budgeted_hours} />}
       {tab === "urgentes" && <UrgentsTab projectId={id} />}
       {tab === "fotos" && <EvidenceGallery items={await listEvidence({ project_id: id })} />}
@@ -161,7 +161,7 @@ async function PanelsTab({ projectId, isJefe, panels, tasks }: { projectId: stri
   );
 }
 
-async function PeopleTab({ projectId }: { projectId: string }) {
+async function PeopleTab({ projectId, readOnly }: { projectId: string; readOnly: boolean }) {
   const supabase = await createClient();
   const [{ data }, users] = await Promise.all([
     supabase.from("project_members").select("user_id, added_at, profiles(full_name, email, role, specialty)").eq("project_id", projectId),
@@ -179,7 +179,7 @@ async function PeopleTab({ projectId }: { projectId: string }) {
           </li>
         ))}
       </ul>
-      <MemberForm projectId={projectId} users={users.filter((u) => !members.some((m) => m.user_id === u.id))} />
+      {!readOnly && <MemberForm projectId={projectId} users={users.filter((u) => !members.some((m) => m.user_id === u.id))} />}
     </Card>
   );
 }
@@ -219,7 +219,7 @@ async function UrgentsTab({ projectId }: { projectId: string }) {
   );
 }
 
-async function KanbanLoader({ projectId, tasks }: { projectId: string; tasks: (Task & { panels: { tag: string } | null; production_stages: { name: string } | null; responsible: { full_name: string | null } | null })[] }) {
+async function KanbanLoader({ projectId, tasks, readOnly }: { readOnly: boolean; projectId: string; tasks: (Task & { panels: { tag: string } | null; production_stages: { name: string } | null; responsible: { full_name: string | null } | null })[] }) {
   const supabase = await createClient();
   const [{ data: running }, { data: cats }] = await Promise.all([
     supabase.from("time_entries").select("task_id").eq("project_id", projectId).is("ended_at", null),
@@ -227,7 +227,7 @@ async function KanbanLoader({ projectId, tasks }: { projectId: string; tasks: (T
   ]);
   const runningIds = new Set((running ?? []).map((r) => r.task_id as string));
   return (
-    <TaskKanban projectId={projectId} today={limaDateISO()} causes={(cats ?? []).map((c) => c.name as string)}
+    <TaskKanban projectId={projectId} readOnly={readOnly} today={limaDateISO()} causes={(cats ?? []).map((c) => c.name as string)}
       tasks={tasks.map((t) => ({
         id: t.id, title: t.title, status: t.status, tag: t.panels?.tag ?? null, stage: t.production_stages?.name ?? null,
         responsible: t.responsible?.full_name ?? null, planned_end: t.planned_end, progress_reported: Number(t.progress_reported),

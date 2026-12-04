@@ -24,8 +24,12 @@ describe("urgentes: campos obligatorios", () => {
 });
 
 describe("registro de usuario", () => {
-  it("no permite solicitar el cargo de Jefe/administrador", () => {
-    expect(onboardingSchema.safeParse({ full_name: "Juan Pérez", requested_position: "Jefe de Taller", specialty: "PLC" }).success).toBe(false);
+  it("permite solicitar Jefe de Taller o Gerencia (el rol lo otorga el Jefe y la BD exige correo corporativo verificado)", () => {
+    expect(onboardingSchema.safeParse({ full_name: "Juan Pérez", requested_position: "Jefe de Taller", specialty: "PLC" }).success).toBe(true);
+    expect(onboardingSchema.safeParse({ full_name: "Ana Torres", requested_position: "Gerencia", specialty: "Gestión" }).success).toBe(true);
+  });
+  it("rechaza cargos fuera de la lista", () => {
+    expect(onboardingSchema.safeParse({ full_name: "Juan Pérez", requested_position: "Administrador", specialty: "PLC" }).success).toBe(false);
   });
 });
 

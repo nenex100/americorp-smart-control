@@ -17,3 +17,6 @@
 | K-13 | Exportaciones limitadas a 20 000 filas por archivo; la exportación PDF aún no existe. | Periodos muy largos deben dividirse | Fase 2 (PDF con el reporte semanal) |
 | K-14 | Un Jefe/Supervisor aún puede cambiar `tasks.status` con un UPDATE directo (la política RLS lo permite); la app usa siempre `set_task_status`. | Bajo: solo roles de gestión | Restringir columnas de `tasks` en una migración posterior |
 | K-15 | Kanban y Pareto verificados con datos de prueba en una página temporal y en SQL, pero no contra un Supabase real. | — | Validar en el flujo de aceptación |
+| K-16 | El servicio de correo por defecto de Supabase solo envía a miembros del equipo de Supabase: sin SMTP propio no llegan las confirmaciones a los correos corporativos ni a los trabajadores. | Bloquea la verificación de Jefe/Gerencia | Configurar SMTP (DEPLOYMENT §2.6) |
+| K-17 | No hay «olvidé mi contraseña» en la app; el restablecimiento se hace desde Supabase (Authentication → Users). | Menor | Con SMTP propio, agregar recuperación |
+| K-18 | Ingreso con Microsoft (Entra ID) no implementado; los correos corporativos usan correo y contraseña con confirmación. | — | Opcional: proveedor Azure en Supabase |

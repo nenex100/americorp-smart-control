@@ -22,7 +22,7 @@ type Constraint = {
 };
 
 export default async function RestrictionsPage({ searchParams }: { searchParams: Promise<{ desde?: string; hasta?: string; proyecto?: string; medida?: string }> }) {
-  await requireProfile(["jefe", "supervisor"]);
+  await requireProfile(["jefe", "supervisor", "gerencia"]);
   const sp = await searchParams;
   const today = limaDateISO();
   const hasta = sp.hasta && DATE_RE.test(sp.hasta) ? sp.hasta : today;
