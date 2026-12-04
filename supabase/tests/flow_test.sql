@@ -35,6 +35,7 @@ select pg_temp.expect_error($$select bootstrap_first_admin('super@demo.pe')$$, '
 
 -- Usuario pendiente no ve nada ni puede auto-asignarse rol
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.check((select count(*) from profiles where id = auth.uid()) = 1, 'usuario nuevo lee su propio perfil (permisos explícitos)');
 select pg_temp.check((select count(*) from projects) = 0, 'pendiente no ve proyectos');
 select pg_temp.expect_error($$update profiles set role='jefe', status='activo' where id=auth.uid()$$, 'No autorizado');
 update profiles set full_name = 'Técnico Demo', specialty = 'Cableado', onboarding_completed = true where id = auth.uid();

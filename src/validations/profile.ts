@@ -13,3 +13,16 @@ export const approveUserSchema = z.object({
   role: z.enum(["jefe", "supervisor", "tecnico", "practicante"]),
   status: z.enum(["activo", "suspendido", "desactivado"]),
 });
+
+const email = z.string().trim().toLowerCase().email("Correo no válido").max(160);
+export const passwordSignInSchema = z.object({
+  email,
+  password: z.string().min(1, "Ingrese su contraseña").max(72),
+});
+export const passwordSignUpSchema = z.object({
+  full_name: z.string().trim().min(5, "Ingrese nombres y apellidos").max(120),
+  email,
+  password: z.string().min(8, "Mínimo 8 caracteres").max(72, "Máximo 72 caracteres")
+    .regex(/[A-Za-z]/, "Debe incluir letras").regex(/[0-9]/, "Debe incluir números"),
+  password_confirm: z.string(),
+}).refine((d) => d.password === d.password_confirm, { message: "Las contraseñas no coinciden", path: ["password_confirm"] });

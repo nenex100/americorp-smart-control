@@ -13,6 +13,6 @@ create function auth.role() returns text language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.role', true), '') $$;
 grant usage on schema auth to authenticated, anon;
 grant usage on schema public to authenticated, anon;
-alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
-alter default privileges in schema public grant usage, select on sequences to authenticated;
-alter default privileges in schema public grant execute on functions to authenticated;
+-- Igual que los proyectos Supabase nuevos: SIN privilegios automáticos sobre tablas ni funciones del
+-- esquema public. Las migraciones deben otorgar explícitamente lo necesario (ver …09_grants.sql).
+alter default privileges in schema public revoke execute on functions from public;
