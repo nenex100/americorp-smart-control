@@ -6,6 +6,19 @@ const PUBLIC_PATHS = ["/login", "/auth/callback", "/offline", "/privacidad", "/m
 /** Refresca la sesión de Supabase y redirige a /login si no hay usuario.
  * La autorización real (rol/estado) se aplica en el servidor (requireProfile) y en RLS. */
 export async function proxy(request: NextRequest) {
+  // Si Supabase devuelve el código OAuth a otra ruta (p. ej. la Site URL "/"), se reenvía a /auth/callback.
+  const { pathname, searchParams } = request.nextUrl;
+  if (searchParams.has("code") && pathname !== "/auth/callback") {
+    const cb = request.nextUrl.clone();
+    cb.pathname = "/auth/callback";
+    return NextResponse.redirect(cb);
+  }
+  if (searchParams.has("error_description") && pathname !== "/login") {
+    const login = request.nextUrl.clone();
+    login.pathname = "/login";
+    login.search = `?error=auth&detalle=${encodeURIComponent(searchParams.get("error_description") ?? "")}`;
+    return NextResponse.redirect(login);
+  }
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

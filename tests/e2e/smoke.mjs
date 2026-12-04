@@ -26,6 +26,8 @@ check((await page.request.get(`${BASE}/sw.js`)).ok(), "service worker publicado"
 check((await page.request.get(`${BASE}/icons/icon-192.png`)).ok(), "icono 192 px");
 const offline = await page.request.get(`${BASE}/offline`);
 check(offline.ok(), "página sin conexión accesible");
+const codeRes = await page.request.get(`${BASE}/?code=prueba`, { maxRedirects: 0 });
+check(codeRes.status() >= 300 && codeRes.status() < 400 && (codeRes.headers()["location"] ?? "").includes("/auth/callback?code=prueba"), "código OAuth en la raíz se reenvía a /auth/callback");
 const privacy = await page.request.get(`${BASE}/privacidad`);
 check(privacy.ok() && (await privacy.text()).includes("Política de privacidad"), "política de privacidad pública (requerida por Google)");
 const res = await page.request.get(`${BASE}/login`);

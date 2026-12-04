@@ -5,11 +5,15 @@ import { SITE } from "@/config/site";
 import { GoogleSignIn } from "@/features/auth/google-sign-in";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { Alert } from "@/components/ui/primitives";
+import { redirect } from "next/navigation";
+import { getCurrentProfile } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; detalle?: string }> }) {
+  const { error, detalle } = await searchParams;
+  // Con sesión iniciada no tiene sentido mostrar el ingreso: continúa al flujo normal (registro, pendiente o inicio).
+  if (isSupabaseConfigured() && (await getCurrentProfile())) redirect("/");
   return (
     <main className="grid min-h-dvh place-items-center bg-brand p-4">
       <div className="w-full max-w-sm rounded-2xl bg-card p-8 shadow-xl">
@@ -21,7 +25,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p className="mb-6 text-sm text-muted">
           Taller Eléctrico · {SITE.plant}. Ingrese con su cuenta de Google autorizada.
         </p>
-        {error && <div className="mb-4"><Alert>No se pudo iniciar sesión. Intente nuevamente.</Alert></div>}
+        {error && <div className="mb-4"><Alert>No se pudo iniciar sesión. Intente nuevamente.{detalle ? <span className="mt-1 block text-xs opacity-80">Detalle técnico: {detalle.slice(0, 160)}</span> : null}</Alert></div>}
         {isSupabaseConfigured() ? (
           <GoogleSignIn />
         ) : (
