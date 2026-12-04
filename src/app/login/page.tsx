@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SITE } from "@/config/site";
@@ -26,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : (
           <Alert tone="yellow">Falta configurar Supabase (variables de entorno). Ver docs/DEPLOYMENT.md.</Alert>
         )}
-        <p className="mt-6 text-center text-xs text-muted">{SITE.company}</p>
+        <p className="mt-6 text-center text-xs text-muted">{SITE.company} · <Link href="/privacidad" className="underline">Política de privacidad</Link></p>
       </div>
     </main>
   );

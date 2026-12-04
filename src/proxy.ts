@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/offline", "/manifest.webmanifest", "/sw.js"];
+const PUBLIC_PATHS = ["/login", "/auth/callback", "/offline", "/privacidad", "/manifest.webmanifest", "/sw.js"];
 
 /** Refresca la sesión de Supabase y redirige a /login si no hay usuario.
  * La autorización real (rol/estado) se aplica en el servidor (requireProfile) y en RLS. */

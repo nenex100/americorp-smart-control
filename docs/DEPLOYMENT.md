@@ -20,6 +20,7 @@ Node.js 20.9 o superior (probado con 22), npm, Git. Opcional: [Supabase CLI](htt
    - URI de redirección: `https://<ref>.supabase.co/auth/v1/callback`.
 3. Supabase → *Authentication → Providers → Google*: pegue el Client ID y el Client Secret.
 4. Supabase → *Authentication → URL Configuration*: Site URL = `https://<su-dominio>`; Redirect URLs = `https://<su-dominio>/auth/callback` y `http://localhost:3000/auth/callback`.
+5. **Publicar la app (cuentas Gmail, tipo Externo):** Google exige URL de página principal y de política de privacidad. Tras desplegar, en *Google Auth Platform → Información de la marca* complete página principal `https://<su-dominio>/login` y política de privacidad `https://<su-dominio>/privacidad` (página pública incluida en la app; revise su texto con el responsable de datos personales). Luego *Público → Publicar app*. Mientras tanto, en modo «Prueba», agregue los correos en *Usuarios de prueba* (máx. 100). No suba logotipo: obligaría a la verificación de Google.
 
 ## 3. Variables de entorno
 Copie `.env.example` a `.env.local` (local) o configúrelas en Vercel → *Settings → Environment Variables*:
